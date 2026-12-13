@@ -17,7 +17,9 @@ const {
 } = require('./supabase');
 const { handleSupabaseApiRoute } = require('./supabase-routes');
 
-const PUBLIC_DIR = path.join(__dirname, '..', 'public');
+const PUBLIC_DIR = fs.existsSync(path.join(__dirname, '..', 'public'))
+  ? path.join(__dirname, '..', 'public')
+  : path.join(process.cwd(), 'public');
 let SUPABASE_UMD_PATH = path.join(
   __dirname,
   '..',
@@ -32,6 +34,17 @@ try {
   SUPABASE_UMD_PATH = require.resolve('@supabase/supabase-js/dist/umd/supabase.js');
 } catch {
   // Keep path fallback above
+}
+
+async function sendStaticFile(res, filePath, contentType, isHead) {
+  setSecurityHeaders(res);
+  res.writeHead(200, { 'Content-Type': contentType });
+  if (isHead) {
+    res.end();
+    return;
+  }
+  const buf = await fs.promises.readFile(filePath);
+  res.end(buf);
 }
 
 const ALLOWED_CONNECTION_TYPES = new Set([
@@ -467,10 +480,7 @@ function createApp(options = {}) {
 
       if (pathname === '/vendor/supabase.js' && (method === 'GET' || method === 'HEAD')) {
         if (fs.existsSync(SUPABASE_UMD_PATH)) {
-          setSecurityHeaders(res);
-          res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
-          if (method === 'HEAD') return res.end();
-          return fs.createReadStream(SUPABASE_UMD_PATH).pipe(res);
+          return await sendStaticFile(res, SUPABASE_UMD_PATH, 'application/javascript; charset=utf-8', method === 'HEAD');
         }
         return sendJson(res, 404, { error: 'Supabase client bundle not found' });
       }
@@ -1206,9 +1216,7 @@ function createApp(options = {}) {
         const filePath = path.join(UPLOADS_DIR, filename);
         if (!fs.existsSync(filePath)) return sendJson(res, 404, { error: 'Not found' });
         const ext = path.extname(filename);
-        setSecurityHeaders(res);
-        res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
-        return fs.createReadStream(filePath).pipe(res);
+        return await sendStaticFile(res, filePath, MIME_TYPES[ext] || 'application/octet-stream', false);
       }
 
       // --- STATIC FILES (public/) ---
@@ -1222,10 +1230,12 @@ function createApp(options = {}) {
         }
         if (fs.existsSync(target) && fs.statSync(target).isFile()) {
           const ext = path.extname(target).toLowerCase();
+          return await sendStaticFile(res, target, MIME_TYPES[ext] || 'application/octet-stream', method === 'HEAD');
+        }
+        if (pathname === '/favicon.ico') {
           setSecurityHeaders(res);
-          res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
-          if (method === 'HEAD') return res.end();
-          return fs.createReadStream(target).pipe(res);
+          res.writeHead(204);
+          return res.end();
         }
       }
 
@@ -1241,7 +1251,17 @@ function createApp(options = {}) {
   return { server, db, handleRequest };
 }
 
-if (require.main === module) {
+let cachedVercelHandler = null;
+function vercelHandler(req, res) {
+  if (!cachedVercelHandler) {
+    cachedVercelHandler = createApp({ serverless: true }).handleRequest;
+  }
+  return cachedVercelHandler(req, res);
+}
+vercelHandler.createApp = createApp;
+vercelHandler.default = vercelHandler;
+
+if (require.main === module && !process.env.VERCEL) {
   const PORT = Number(process.env.PORT) || 3000;
   const { server } = createApp();
   server.listen(PORT, '127.0.0.1', () => {
@@ -1249,4 +1269,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { createApp };
+module.exports = vercelHandler;

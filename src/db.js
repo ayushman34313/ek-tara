@@ -1,4 +1,3 @@
-const { DatabaseSync } = require('node:sqlite');
 const fs = require('node:fs');
 const path = require('node:path');
 const { hashSecret } = require('./auth');
@@ -7,6 +6,7 @@ const DATA_DIR = path.join(__dirname, '..', 'data');
 const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
 
 function initDatabase(customDbPath) {
+  const { DatabaseSync } = require('node:sqlite');
   fs.mkdirSync(DATA_DIR, { recursive: true });
   fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 
