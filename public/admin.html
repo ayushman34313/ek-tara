@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EK TARA — Private Coordinator Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+  <!-- Private Login Gate -->
+  <div class="admin-login-wrap" id="admin-login-view">
+    <div class="admin-login-card">
+      <div class="admin-brand" style="margin-bottom:6px;">EK <span>TARA</span> ✦</div>
+      <h1 style="margin:0 0 6px;font-size:1.35rem;">Private Admin Dashboard</h1>
+      <p style="margin:0 0 18px;font-size:0.88rem;color:var(--muted);">Authorized coordinators only. Sign in to manage registrations, consented matches, and safety reports.</p>
+      <div class="err-box" id="admin-login-err"></div>
+      <form id="admin-login-form">
+        <div style="margin-bottom:12px;">
+          <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:4px;" for="admin-username">Coordinator Email or Admin Username</label>
+          <input class="input" id="admin-username" type="text" placeholder="coordinator@example.com or nita_admin" required autocomplete="username" />
+        </div>
+        <div style="margin-bottom:16px;">
+          <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:4px;" for="admin-password">Password</label>
+          <input class="input" id="admin-password" type="password" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn" style="width:100%;">Sign In Securely</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Authenticated Admin Workspace -->
+  <div id="admin-app-view" style="display:none;">
+    <header class="admin-header">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div class="admin-brand">EK <span>TARA</span> ✦</div>
+        <span class="pill">Private Coordinator Console</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span id="admin-whoami" style="font-size:0.86rem;font-weight:700;"></span>
+        <a href="/" class="btn btn-clean">Public Site</a>
+        <button type="button" class="btn btn-clean" id="admin-logout-btn">Sign Out</button>
+      </div>
+    </header>
+
+    <div class="admin-shell">
+      <div class="stats-grid" id="admin-stats-grid"></div>
+
+      <div class="admin-tabs">
+        <button type="button" class="admin-tab active" data-tab="students">Registered Students</button>
+        <button type="button" class="admin-tab" data-tab="matching">Matching &amp; Connections</button>
+        <button type="button" class="admin-tab" data-tab="stories">Submitted Stories</button>
+        <button type="button" class="admin-tab" data-tab="feedback">Feedback &amp; Safety Reports</button>
+        <button type="button" class="admin-tab" data-tab="deletions">Deletion Requests</button>
+      </div>
+
+      <!-- Tab 1: Students -->
+      <section class="panel-card" id="tab-students">
+        <h2 style="margin:0 0 14px;font-size:1.25rem;">Registered Students Directory</h2>
+        <div class="filter-bar">
+          <input class="input" id="filter-q" type="text" placeholder="Search name, email, hobbies, intro..." />
+          <input class="input" id="filter-date" type="date" title="Filter by availability date" />
+          <select class="select" id="filter-connection">
+            <option value="">All Connection Goals</option>
+            <option value="A meaningful relationship.">Meaningful relationship</option>
+            <option value="Someone to spend time with.">Someone to spend time with</option>
+            <option value="Friendship first.">Friendship first</option>
+            <option value="Someone with similar interests.">Similar interests</option>
+            <option value="Open to seeing where things go.">Open to seeing where things go</option>
+          </select>
+          <select class="select" id="filter-status">
+            <option value="">All Statuses</option>
+            <option value="active">Active</option>
+            <option value="paused">Paused</option>
+            <option value="withdrawn">Withdrawn</option>
+          </select>
+          <button type="button" class="btn" id="apply-student-filters">Filter</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Contact (Private)</th>
+                <th>Connection Goal</th>
+                <th>Available Dates</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="students-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab 2: Matching & Connections -->
+      <section class="panel-card" id="tab-matching" style="display:none;">
+        <h2 style="margin:0 0 6px;font-size:1.25rem;">Potential Connections (Mutual Availability &amp; Voluntary Preferences)</h2>
+        <p style="margin:0 0 16px;font-size:0.86rem;color:var(--muted);">
+          Suggestions strictly use mutual availability dates and voluntarily chosen preferences — never sensitive physical characteristics.
+        </p>
+        <div id="suggestions-list" style="margin-bottom:26px;"></div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:20px 0;" />
+
+        <h2 style="margin:0 0 12px;font-size:1.25rem;">Active &amp; Coordinated Connections</h2>
+        <div id="connections-list"></div>
+      </section>
+
+      <!-- Tab 3: Stories -->
+      <section class="panel-card" id="tab-stories" style="display:none;">
+        <h2 style="margin:0 0 14px;font-size:1.25rem;">Student-Submitted Stories</h2>
+        <div id="admin-stories-list"></div>
+      </section>
+
+      <!-- Tab 4: Feedback & Safety -->
+      <section class="panel-card" id="tab-feedback" style="display:none;">
+        <h2 style="margin:0 0 14px;font-size:1.25rem;">Feedback, Contact &amp; Safety Reports</h2>
+        <div id="admin-feedback-list"></div>
+      </section>
+
+      <!-- Tab 5: Deletion Requests -->
+      <section class="panel-card" id="tab-deletions" style="display:none;">
+        <h2 style="margin:0 0 14px;font-size:1.25rem;">Data Deletion Requests</h2>
+        <div id="admin-deletions-list"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Student Detail Modal -->
+  <div class="detail-modal-backdrop" id="student-detail-backdrop">
+    <div class="detail-modal" id="student-detail-content"></div>
+  </div>
+
+  <script src="/vendor/supabase.js"></script>
+  <script src="/js/supabase-client.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

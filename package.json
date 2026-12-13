@@ -1,0 +1,19 @@
+{
+  "name": "ek-tara",
+  "version": "1.0.0",
+  "description": "EK TARA — A Campus Dating & Connection Platform for NIT Agartala",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node tests/api.test.js"
+  },
+  "keywords": [
+    "ek-tara",
+    "nit-agartala",
+    "campus-connections"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.0"
+  }
+}
