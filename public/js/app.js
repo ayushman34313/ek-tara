@@ -274,24 +274,10 @@
       pill.classList.toggle('active', s === currentStep);
       pill.classList.toggle('done', s < currentStep);
     });
-    document.getElementById('wizard-progress-fill').style.width = `${currentStep * 20}%`;
+    document.getElementById('wizard-progress-fill').style.width = `${currentStep * 25}%`;
     document.getElementById('wizard-prev-btn').style.visibility = currentStep === 1 ? 'hidden' : 'visible';
-    document.getElementById('wizard-next-btn').style.display = currentStep < 5 ? 'inline-flex' : 'none';
-    document.getElementById('wizard-submit-btn').style.display = currentStep === 5 ? 'inline-flex' : 'none';
-
-    if (currentStep === 5) {
-      const fullName = document.getElementById('reg-fullName').value.trim();
-      const email = document.getElementById('reg-email').value.trim();
-      const displayName = document.getElementById('reg-displayName').value.trim() || 'Fellow NITA Student';
-      const datesCount = regCalendar.getSelectedDates().length;
-      const selectedConn = document.querySelector('input[name="connectionType"]:checked');
-      document.getElementById('reg-summary-preview').innerHTML = `
-        <strong>Private (Never Shared Automatically):</strong> ${escapeHtml(fullName)}, ${escapeHtml(email)}<br/>
-        <strong>Partner-Facing Label:</strong> ${escapeHtml(displayName)}<br/>
-        <strong>Connection Preference:</strong> ${escapeHtml(selectedConn ? selectedConn.value : 'Not specified (Optional)')}<br/>
-        <strong>Available Dates Selected:</strong> ${datesCount} day(s)
-      `;
-    }
+    document.getElementById('wizard-next-btn').style.display = currentStep < 4 ? 'inline-flex' : 'none';
+    document.getElementById('wizard-submit-btn').style.display = currentStep === 4 ? 'inline-flex' : 'none';
     showRegError('');
   }
 
@@ -350,7 +336,7 @@
         return;
       }
     }
-    if (currentStep < 5) {
+    if (currentStep < 4) {
       currentStep += 1;
       updateWizardUI();
     }
@@ -408,8 +394,8 @@
     };
 
     try {
-      const sbClient = window.EkTaraSupabase ? await window.EkTaraSupabase.getClient() : null;
-      if (sbClient) {
+      const sbInit = window.EkTaraSupabase ? await window.EkTaraSupabase.init() : { enabled: false, client: null };
+      if (sbInit.client) {
         const regResult = await window.EkTaraSupabase.registerStudent(payload, password);
         document.getElementById('reg-wizard-body').style.display = 'none';
         document.getElementById('reg-success-screen').style.display = 'block';
@@ -440,6 +426,14 @@
       });
       const data = await res.json();
       if (!res.ok) {
+        if (res.status === 503 && !window.supabase) {
+          showRegError('Supabase client script failed to load (/vendor/supabase.js). Please refresh the page and try again.');
+          return;
+        }
+        if (res.status === 503 && sbInit && !sbInit.enabled) {
+          showRegError('Supabase environment variables (SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY) are not active on this deployment yet. Please add them in Vercel Settings -> Environment Variables and redeploy.');
+          return;
+        }
         showRegError(data.error || 'Could not complete registration. Please check your inputs.');
         return;
       }

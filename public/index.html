@@ -352,10 +352,9 @@
             <span class="wizard-pill" data-step-pill="2">2. About Me</span>
             <span class="wizard-pill" data-step-pill="3">3. Connection</span>
             <span class="wizard-pill" data-step-pill="4">4. Free Dates</span>
-            <span class="wizard-pill" data-step-pill="5">5. Consent</span>
           </div>
           <div class="progress-track">
-            <div class="progress-fill" id="wizard-progress-fill" style="width: 20%;"></div>
+            <div class="progress-fill" id="wizard-progress-fill" style="width: 25%;"></div>
           </div>
         </div>
 
@@ -510,27 +509,19 @@ What about you?"></textarea>
 
           <div id="reg-calendar-mount"></div>
 
-          <div class="privacy-callout">
+          <div class="privacy-callout" style="margin-bottom:14px;">
             🗓️ Selected dates are saved to your profile and can be updated anytime. Dates are <strong>never booked automatically</strong> — a date is arranged only after both students agree.
           </div>
-        </div>
 
-        <!-- Step 5: Privacy & Consent -->
-        <div class="wizard-step" data-step="5" style="display:none;">
-          <h2 class="form-section-title">Privacy &amp; Consent Confirmation ✦</h2>
-          <p class="form-section-sub">Please review your privacy boundaries before completing registration.</p>
-
-          <div id="reg-summary-preview" class="privacy-callout" style="margin-bottom:16px;"></div>
-
-          <div class="form-group">
-            <label class="check-row" style="padding:12px;background:#fff8fb;border-radius:12px;border:1px solid rgba(54,25,38,0.14);">
+          <div class="form-group" style="margin-bottom:10px;">
+            <label class="check-row" style="padding:10px 12px;background:#fff8fb;border-radius:12px;border:1px solid rgba(54,25,38,0.14);">
               <input type="checkbox" id="consent-age-terms" />
               <span><strong>Required:</strong> I confirm that I am at least 18 years old, and I agree to the platform's privacy policy and terms.</span>
             </label>
           </div>
 
-          <div class="form-group">
-            <label class="check-row" style="padding:12px;background:#f7f3ff;border-radius:12px;border:1px solid rgba(54,25,38,0.14);">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="check-row" style="padding:10px 12px;background:#f7f3ff;border-radius:12px;border:1px solid rgba(54,25,38,0.14);">
               <input type="checkbox" id="consent-share-intro" checked />
               <span><strong>Introduction Consent:</strong> I agree to share the introduction information I have selected with a potential match if we mutually agree to connect.</span>
             </label>
