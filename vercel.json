@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "{public/**,node_modules/@supabase/supabase-js/dist/umd/supabase.js}"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.js" },
+    { "source": "/vendor/supabase.js", "destination": "/api/index.js" },
+    { "source": "/admin", "destination": "/admin.html" }
+  ]
+}
