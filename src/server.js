@@ -18,7 +18,7 @@ const {
 const { handleSupabaseApiRoute } = require('./supabase-routes');
 
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
-const SUPABASE_UMD_PATH = path.join(
+let SUPABASE_UMD_PATH = path.join(
   __dirname,
   '..',
   'node_modules',
@@ -28,6 +28,11 @@ const SUPABASE_UMD_PATH = path.join(
   'umd',
   'supabase.js'
 );
+try {
+  SUPABASE_UMD_PATH = require.resolve('@supabase/supabase-js/dist/umd/supabase.js');
+} catch {
+  // Keep path fallback above
+}
 
 const ALLOWED_CONNECTION_TYPES = new Set([
   '',
@@ -375,9 +380,12 @@ function formatStudentForSelf(row) {
 }
 
 function createApp(options = {}) {
-  const db = initDatabase(options.dbPath);
+  const useSupabase = !options.dbPath && isSupabaseEnabled();
+  const skipLocalDb = Boolean(options.serverless || (process.env.VERCEL && !options.dbPath));
+  const db = skipLocalDb ? null : initDatabase(options.dbPath);
 
   function getAdminSession(req) {
+    if (!db) return null;
     const cookies = parseCookies(req);
     const token = cookies.ek_tara_admin_session;
     const payload = verifyToken(token, 'admin');
@@ -387,6 +395,7 @@ function createApp(options = {}) {
   }
 
   function getStudentSession(req) {
+    if (!db) return null;
     const cookies = parseCookies(req);
     const token = cookies.ek_tara_student_session;
     const payload = verifyToken(token, 'student');
@@ -431,7 +440,6 @@ function createApp(options = {}) {
     });
   }
 
-  const useSupabase = !options.dbPath && isSupabaseEnabled();
   const supabaseAdmin = useSupabase && hasServiceRoleKey() ? createSupabaseAdminClient() : null;
 
   async function handleRequest(req, res) {
@@ -487,6 +495,22 @@ function createApp(options = {}) {
           isValidDateStr
         });
         if (handled) return;
+      }
+
+      if (!db && pathname.startsWith('/api/')) {
+        if (pathname === '/api/student/logout' && method === 'POST') {
+          return sendJson(res, 200, { ok: true }, { 'Set-Cookie': setCookieHeader('ek_tara_student_session', '', 0) });
+        }
+        if (pathname === '/api/admin/logout' && method === 'POST') {
+          return sendJson(res, 200, { ok: true }, { 'Set-Cookie': setCookieHeader('ek_tara_admin_session', '', 0) });
+        }
+        if ((pathname === '/api/student/me' || pathname === '/api/admin/session') && method === 'GET') {
+          return sendJson(res, 401, { ok: false, authenticated: false });
+        }
+        return sendJson(res, 503, {
+          ok: false,
+          error: 'Local SQLite fallback is disabled in serverless mode. Authenticate via Supabase Auth or configure SUPABASE_SERVICE_ROLE_KEY.'
+        });
       }
 
       // --- PUBLIC: REGISTER STUDENT ---
@@ -1169,6 +1193,7 @@ function createApp(options = {}) {
 
       // --- SECURE UPLOADED PHOTO SERVING (Approved stories OR Admin only) ---
       if (pathname.startsWith('/uploads/') && method === 'GET') {
+        if (!db) return sendJson(res, 404, { error: 'Not found' });
         const filename = path.basename(decodeURIComponent(pathname.slice('/uploads/'.length)));
         if (!/^story_[a-f0-9]+\.(png|jpg|webp)$/.test(filename)) {
           return sendJson(res, 404, { error: 'Not found' });

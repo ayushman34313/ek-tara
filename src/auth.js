@@ -9,14 +9,18 @@ function getSessionSecret() {
   if (process.env.EK_TARA_SESSION_SECRET && process.env.EK_TARA_SESSION_SECRET.length >= 32) {
     return process.env.EK_TARA_SESSION_SECRET;
   }
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  if (fs.existsSync(SECRET_FILE)) {
-    const existing = fs.readFileSync(SECRET_FILE, 'utf8').trim();
-    if (existing.length >= 32) return existing;
+  try {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    if (fs.existsSync(SECRET_FILE)) {
+      const existing = fs.readFileSync(SECRET_FILE, 'utf8').trim();
+      if (existing.length >= 32) return existing;
+    }
+    const generated = crypto.randomBytes(48).toString('hex');
+    fs.writeFileSync(SECRET_FILE, generated, { encoding: 'utf8', mode: 0o600 });
+    return generated;
+  } catch {
+    return crypto.randomBytes(48).toString('hex');
   }
-  const generated = crypto.randomBytes(48).toString('hex');
-  fs.writeFileSync(SECRET_FILE, generated, { encoding: 'utf8', mode: 0o600 });
-  return generated;
 }
 
 const SESSION_SECRET = getSessionSecret();
